@@ -4,7 +4,7 @@
 
 // Alamat server signaling (folder system/signaling).
 // Kosongkan ('') bila halaman ini disajikan oleh server yang sama (server-selfhost / uji lokal).
-export const SIGNAL_URL = 'wss://lensbridge-signal.GANTI-AKUN.workers.dev/ws';
+export const SIGNAL_URL = 'wss://lensbridge-signal.system-project.workers.dev/ws';
 
 // Versi halaman (samakan dengan file VERSION). Ditampilkan di bagian bawah halaman.
 export const APP_VERSION = '1.0.0';
