@@ -7,7 +7,7 @@
 export const SIGNAL_URL = 'wss://lensbridge-signal.system-project.workers.dev/ws';
 
 // Versi halaman (samakan dengan file VERSION). Ditampilkan di bagian bawah halaman.
-export const APP_VERSION = '1.0.0';
+export const APP_VERSION = '1.5.0';
 
 // Versi protokol yang dipakai halaman ini; harus sama dengan PROTOCOL_VERSION di system/crates/lb-protocol.
 export const PROTOCOL_VERSION = 1;

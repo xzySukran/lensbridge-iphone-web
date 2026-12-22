@@ -3,6 +3,7 @@
 import { connectPhone } from './session.js';
 import { normalizeCode, normalizePin } from './pake.js';
 import { SIGNAL_URL, APP_VERSION } from './config.js';
+import * as procam from './procam.js';
 
 const $ = (id) => document.getElementById(id);
 const MESSAGES = {
@@ -29,7 +30,38 @@ const st = {
   video: { w: 1280, h: 720, fps: 30, bitrate: 3_300_000, quality: 'high' },
   pc: null, session: null, wakeLock: null, statsTimer: null, statsTicks: 0,
   last: null, pendingIce: [], restarting: false, active: false, uiTimer: null,
+  deviceId: null, // chosen lens (Kamera Pro), null = default for st.facing
 };
+
+// ---------------- orientation (motion sensor) ----------------
+// Reported to the PC so it can rotate the picture when the iPhone is held sideways with
+// rotation lock on. iOS reports gravity on x negative when the top points left; the sign
+// is re-calibrated whenever the page itself rotates (rotation lock off).
+const orient = { value: 'portrait', sign: -1, sent: 0 };
+
+async function startMotion() {
+  try {
+    if (typeof DeviceMotionEvent !== 'undefined' && DeviceMotionEvent.requestPermission) {
+      if ((await DeviceMotionEvent.requestPermission()) !== 'granted') return;
+    }
+  } catch { return; }
+  window.addEventListener('devicemotion', onMotion);
+}
+
+function onMotion(e) {
+  const g = e.accelerationIncludingGravity;
+  if (!g || g.x == null || g.y == null) return;
+  const ax = Math.abs(g.x), ay = Math.abs(g.y);
+  const ui = typeof window.orientation === 'number' ? window.orientation : (screen.orientation?.angle ?? 0);
+  if (ax > 7 && (ui === 90 || ui === -90 || ui === 270)) orient.sign = (g.x > 0) === (ui === 90) ? 1 : -1;
+  let v = orient.value;
+  if (ax > ay + 2.5 && ax > 5) v = g.x * orient.sign > 0 ? 'landscape-ccw' : 'landscape-cw';
+  else if (ay > ax + 2.5) v = 'portrait';
+  if (v !== orient.value) {
+    orient.value = v;
+    sendStatus();
+  }
+}
 
 // ---------------- pairing form ----------------
 function formatCodeInput(e) {
@@ -57,6 +89,9 @@ function init() {
   $('flipBtn').addEventListener('click', (e) => { e.stopPropagation(); switchCamera(st.facing === 'user' ? 'environment' : 'user'); });
   $('fsBtn').addEventListener('click', (e) => { e.stopPropagation(); toggleFullscreen(); });
   $('stopBtn').addEventListener('click', (e) => { e.stopPropagation(); teardown(null, true); });
+  $('proBtn').addEventListener('click', (e) => { e.stopPropagation(); openPro(); });
+  $('proClose').addEventListener('click', (e) => { e.stopPropagation(); closePro(); });
+  $('pro').addEventListener('click', (e) => e.stopPropagation());
   $('live').addEventListener('click', onLiveTap);
   $('preview').addEventListener('dblclick', toggleFit);
   document.addEventListener('visibilitychange', onVisibility);
@@ -77,7 +112,9 @@ async function onSubmit(e) {
   const btn = $('connectBtn');
   btn.disabled = true;
   btn.textContent = 'Membuka kamera…';
+  const motion = startMotion(); // must start inside the tap (iOS permission prompt)
   try {
+    await motion;
     try { st.stream = await getStream(); }
     catch { throw Object.assign(new Error('camera'), { reason: 'camera' }); }
 
@@ -106,14 +143,61 @@ async function onSubmit(e) {
 function constraints() {
   const v = st.video;
   return {
-    facingMode: { ideal: st.facing },
+    ...(st.deviceId ? { deviceId: { exact: st.deviceId } } : { facingMode: { ideal: st.facing } }),
     width: { ideal: v.w }, height: { ideal: v.h },
     frameRate: { ideal: v.fps, max: v.fps },
   };
 }
 
-function getStream() {
-  return navigator.mediaDevices.getUserMedia({ audio: false, video: constraints() });
+async function getStream() {
+  let stream;
+  try {
+    stream = await navigator.mediaDevices.getUserMedia({ audio: false, video: constraints() });
+  } catch (e) {
+    if (!st.deviceId) throw e;
+    st.deviceId = null; // lens disappeared: fall back to the default camera
+    stream = await navigator.mediaDevices.getUserMedia({ audio: false, video: constraints() });
+  }
+  await procam.reapply(stream.getVideoTracks()[0]);
+  return stream;
+}
+
+// ---------------- Kamera Pro ----------------
+async function lensesForFacing() {
+  try {
+    const all = (await navigator.mediaDevices.enumerateDevices()).filter((d) => d.kind === 'videoinput' && d.label);
+    const front = (d) => /front|depan|facetime/i.test(d.label);
+    return all.filter((d) => (st.facing === 'user') === front(d))
+      .map((d) => ({ deviceId: d.deviceId, label: d.label, short: procam.lensName(d.label) }));
+  } catch { return []; }
+}
+
+async function openPro() {
+  const sheet = $('pro');
+  sheet.hidden = false;
+  document.body.classList.add('pro-open');
+  await renderPro();
+}
+
+function closePro() {
+  $('pro').hidden = true;
+  document.body.classList.remove('pro-open');
+}
+
+async function renderPro() {
+  if ($('pro').hidden) return;
+  const track = st.stream?.getVideoTracks()[0];
+  const lenses = await lensesForFacing();
+  procam.render($('proBody'), track, {
+    lenses,
+    currentLens: track?.getSettings().deviceId || '',
+    toast,
+    onLens: async (id) => {
+      st.deviceId = id;
+      try { await replaceCamera(); } catch (e) { console.warn('lens', e); toast('Lensa ini tidak bisa dibuka', 1500); }
+      renderPro();
+    },
+  });
 }
 
 function stopStream() {
@@ -143,6 +227,7 @@ async function replaceCamera() {
     await applySenderParams();
   }
   sendStatus();
+  renderPro();
 }
 
 /** Change resolution / frame rate in place when the browser allows it, else reopen the camera. */
@@ -163,6 +248,7 @@ async function applyCaptureSettings() {
 async function switchCamera(facing) {
   if (facing !== 'user' && facing !== 'environment') return;
   st.facing = facing;
+  st.deviceId = null;
   try { await replaceCamera(); } catch (e) { console.warn('switch camera', e); }
 }
 
@@ -202,6 +288,10 @@ async function applySenderParams() {
   if (!p.encodings || !p.encodings.length) p.encodings = [{}];
   p.encodings[0].maxBitrate = st.video.bitrate;
   p.encodings[0].maxFramerate = st.video.fps;
+  // low latency: never downscale on purpose, send this stream ahead of other traffic
+  p.encodings[0].scaleResolutionDownBy = 1;
+  p.encodings[0].priority = 'high';
+  p.encodings[0].networkPriority = 'high';
   // low quality: let the encoder trade resolution and frame rate; otherwise keep motion smooth
   p.degradationPreference = st.video.quality === 'low' ? 'balanced' : 'maintain-framerate';
   try { await sender.setParameters(p); }
@@ -263,6 +353,7 @@ async function applyControl(msg) {
   if (typeof msg.quality === 'string') st.video.quality = msg.quality;
   if ((msg.camera === 'user' || msg.camera === 'environment') && msg.camera !== st.facing) {
     st.facing = msg.camera;
+    st.deviceId = null;
     await reacquire();
     capture = false;
   }
@@ -301,7 +392,8 @@ function sendStatus(extra = {}) {
   if (!st.active) return;
   const s = st.stream?.getVideoTracks()[0]?.getSettings() || {};
   st.session?.send({ type: 'status', camera: st.facing, width: s.width, height: s.height,
-    fps: s.frameRate, device: /iPad/.test(navigator.userAgent) ? 'iPad' : 'iPhone', ...extra });
+    fps: s.frameRate, device: /iPad/.test(navigator.userAgent) ? 'iPad' : 'iPhone',
+    orientation: orient.value, ...extra });
 }
 
 // ---------------- full screen ----------------
@@ -432,6 +524,8 @@ function teardown(reason, userInitiated = false) {
   st.wakeLock = null;
   if (nativeFullscreen()) (document.exitFullscreen || document.webkitExitFullscreen)?.call(document);
   document.body.classList.remove('immersive', 'show-ui');
+  closePro();
+  window.removeEventListener('devicemotion', onMotion);
   $('preview').srcObject = null;
   $('stats').textContent = '';
   $('live').hidden = true;

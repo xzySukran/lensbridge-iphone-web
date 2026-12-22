@@ -18,7 +18,7 @@
 <body>
   <main id="pair" class="screen">
     <header class="brand">
-      <div class="logo" aria-hidden="true"><span></span></div>
+      <img class="logo-img" src="icons/icon-192.png" alt="" width="64" height="64">
       <h1>LensBridge</h1>
       <p class="sub">Jadikan kamera ini webcam untuk PC Anda</p>
     </header>
@@ -45,12 +45,17 @@
       <span id="secure" class="pill secure" hidden title="Terenkripsi end-to-end (PAKE + DTLS-SRTP)">🔒 E2E</span>
     </div>
     <div id="stats" class="stats" aria-live="polite"></div>
-    <p class="tip" id="tip">Resolusi, frame rate &amp; kualitas diatur dari Control Panel di PC.<br>Ketuk dua kali video untuk mengganti tampilan pas/penuh.</p>
+    <p class="tip" id="tip">Resolusi, frame rate &amp; kualitas diatur dari Control Panel di PC.<br>Ketuk PRO untuk ISO, EV, zoom &amp; fokus. Ketuk dua kali video untuk pas/penuh.</p>
     <div class="controls" id="controls">
+      <button id="proBtn" class="round pro" aria-label="Kamera Pro" title="Kamera Pro">PRO</button>
       <button id="flipBtn" class="round" aria-label="Ganti kamera" title="Ganti kamera">⟲</button>
       <button id="fsBtn" class="round" aria-label="Layar penuh" title="Layar penuh">⛶</button>
       <button id="stopBtn" class="round danger" aria-label="Putuskan" title="Putuskan">✕</button>
     </div>
+    <section id="pro" class="sheet" hidden aria-label="Kamera Pro">
+      <header><strong>Kamera Pro</strong><button id="proClose" type="button" aria-label="Tutup">Selesai</button></header>
+      <div id="proBody" class="sheet-body"></div>
+    </section>
     <div id="toast" class="toast" role="status" hidden></div>
   </main>
 </body>
