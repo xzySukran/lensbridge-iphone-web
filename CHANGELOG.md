@@ -1,5 +1,9 @@
 # Changelog – iphone-web
 
+## 1.5.1 – 2026-12-23
+
+- Halaman boleh ditampilkan sebagai pratinjau (iframe) **hanya** di portofolio `https://porto-project.pages.dev`; situs lain tetap diblokir (CSP `frame-ancestors`).
+
 ## 1.5.0 – 2026-12-22
 
 - **Kamera Pro** (tombol PRO): zoom, EV, ISO & shutter manual, white balance (otomatis/manual/suhu warna), fokus (otomatis/sekali/manual + jarak), senter, pilihan lensa (0.5× Ultra Wide, 1×, Tele). Kontrol muncul sesuai kemampuan kamera yang dilaporkan Safari; yang tidak didukung ditandai.
