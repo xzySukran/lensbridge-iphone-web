@@ -1,0 +1,16 @@
+{
+  "name": "lensbridge-iphone-web",
+  "version": "1.0.0",
+  "private": true,
+  "description": "LensBridge – halaman kamera iPhone/iPad (Safari)",
+  "type": "module",
+  "scripts": {
+    "test": "node tests/vectors.test.mjs tests/vectors.json",
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "version:set": "node scripts/set-version.mjs"
+  },
+  "devDependencies": {
+    "wrangler": "^4.176.0"
+  }
+}

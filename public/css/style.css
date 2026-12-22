@@ -1,0 +1,72 @@
+:root {
+  --bg: #0d0f12; --panel: #161a20; --line: #262c35; --text: #e9edf2; --muted: #8b95a3;
+  --accent: #4fd1a5; --danger: #ff6b6b;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text);
+  font: 16px/1.45 -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif; }
+[hidden] { display: none !important; }
+
+.screen { min-height: 100%; padding: max(24px, env(safe-area-inset-top)) 20px max(24px, env(safe-area-inset-bottom)); }
+
+#pair { display: flex; flex-direction: column; justify-content: center; max-width: 420px; margin: 0 auto; }
+.brand { text-align: center; margin-bottom: 28px; }
+.brand h1 { margin: 12px 0 4px; font-size: 26px; letter-spacing: -0.02em; }
+.brand .sub { margin: 0; color: var(--muted); }
+.logo { width: 56px; height: 56px; margin: 0 auto; border-radius: 16px; background: var(--panel);
+  border: 1px solid var(--line); display: grid; place-items: center; }
+.logo span { width: 22px; height: 22px; border-radius: 50%; border: 4px solid var(--accent); }
+
+form { display: flex; flex-direction: column; gap: 8px; }
+label { font-size: 13px; color: var(--muted); text-transform: uppercase; letter-spacing: .08em; margin-top: 8px; }
+input { width: 100%; padding: 14px 16px; border-radius: 12px; border: 1px solid var(--line);
+  background: var(--panel); color: var(--text); font-size: 24px; letter-spacing: .18em;
+  font-family: ui-monospace, "SF Mono", Menlo, monospace; text-align: center; }
+input:focus { outline: none; border-color: var(--accent); }
+.hint { color: var(--muted); font-size: 13px; margin: 8px 0 4px; }
+button { font: inherit; cursor: pointer; }
+#connectBtn { margin-top: 8px; padding: 15px; border: 0; border-radius: 12px; background: var(--accent);
+  color: #06281c; font-weight: 600; font-size: 17px; }
+#connectBtn:disabled { opacity: .6; }
+.error { color: var(--danger); text-align: center; margin: 8px 0 0; }
+
+#live { position: fixed; inset: 0; padding: 0; background: #000; touch-action: manipulation; user-select: none; -webkit-user-select: none; }
+#preview { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; background: #000; }
+#preview.mirror { transform: scaleX(-1); }
+.topbar { position: absolute; top: max(12px, env(safe-area-inset-top)); left: 12px; right: 12px;
+  display: flex; gap: 8px; }
+.pill { padding: 6px 12px; border-radius: 999px; background: rgba(22,26,32,.8); font-size: 14px;
+  backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
+.pill.ok { color: var(--accent); }
+.pill.bad { color: var(--danger); }
+.stats { position: absolute; top: calc(max(12px, env(safe-area-inset-top)) + 40px); left: 12px;
+  font: 12px/1.4 ui-monospace, Menlo, monospace; color: #cfd6df; background: rgba(0,0,0,.45);
+  padding: 6px 8px; border-radius: 8px; white-space: pre; }
+.stats:empty { display: none; }
+.controls { position: absolute; left: 0; right: 0; bottom: max(28px, env(safe-area-inset-bottom));
+  display: flex; justify-content: center; align-items: center; gap: 18px; }
+.round { width: 56px; height: 56px; border-radius: 50%; border: 0; background: rgba(22,26,32,.85);
+  color: var(--text); font-size: 22px; }
+.round.danger { background: var(--danger); color: #fff; }
+select { height: 44px; padding: 0 14px; border-radius: 22px; border: 0; background: rgba(22,26,32,.85);
+  color: var(--text); font-size: 15px; }
+.tip { position: absolute; left: 16px; right: 16px; bottom: calc(max(28px, env(safe-area-inset-bottom)) + 70px);
+  margin: 0; text-align: center; font-size: 12px; color: rgba(233,237,242,.7); }
+
+/* ── version footer ───────────────────────────────────────────── */
+.version { margin-top: 28px; text-align: center; font-size: 12px; color: var(--muted); }
+
+/* ── live screen extras ───────────────────────────────────────── */
+#preview.cover { object-fit: cover; }
+.controls, .topbar, .stats, .tip { transition: opacity .25s ease; }
+.toast { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
+  max-width: 80%; padding: 12px 16px; border-radius: 12px; background: rgba(22,26,32,.92);
+  font-size: 14px; text-align: center; }
+
+/* Immersive full-screen: only the camera image is visible; tap to show the buttons. */
+body.immersive { background: #000; }
+body.immersive .topbar, body.immersive .stats, body.immersive .tip { opacity: 0; pointer-events: none; }
+body.immersive .controls { opacity: 0; pointer-events: none; }
+body.immersive.show-ui .controls { opacity: 1; pointer-events: auto; }
+body.immersive #live { cursor: none; }

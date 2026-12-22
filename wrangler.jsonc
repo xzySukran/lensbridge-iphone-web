@@ -1,0 +1,12 @@
+// Halaman kamera iPhone/iPad (Safari) – Cloudflare Worker berisi file statis saja (tanpa kode server).
+// Nama Worker unik per folder, jadi deploy folder lain tidak pernah menimpa yang ini.
+//   npm install && npm run deploy   ->  https://lensbridge-cam.<akun>.workers.dev
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "lensbridge-cam",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "assets": {
+    "directory": "./public"
+  }
+}

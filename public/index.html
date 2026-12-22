@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="LensBridge">
+  <meta name="theme-color" content="#0d0f12">
+  <title>LensBridge – Kamera iPhone jadi Webcam</title>
+  <link rel="icon" href="icons/icon-192.png">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="stylesheet" href="css/style.css">
+  <script type="module" src="js/app.js"></script>
+</head>
+<body>
+  <main id="pair" class="screen">
+    <header class="brand">
+      <div class="logo" aria-hidden="true"><span></span></div>
+      <h1>LensBridge</h1>
+      <p class="sub">Jadikan kamera ini webcam untuk PC Anda</p>
+    </header>
+
+    <form id="pairForm" autocomplete="off" novalidate>
+      <label for="code">Kode</label>
+      <input id="code" name="code" inputmode="text" autocapitalize="characters" autocorrect="off"
+             spellcheck="false" maxlength="7" placeholder="ABC-123" required>
+      <label for="pin">PIN</label>
+      <input id="pin" name="pin" type="password" inputmode="numeric" pattern="[0-9 ]*"
+             maxlength="7" placeholder="••••••" required>
+      <p class="hint">Kode dan PIN ditampilkan di Control Panel LensBridge di PC.
+        PIN tidak pernah dikirim ke server — hanya dipakai untuk mengamankan koneksi di perangkat ini.</p>
+      <button id="connectBtn" type="submit">Hubungkan</button>
+      <p id="pairError" class="error" role="alert" hidden></p>
+    </form>
+    <footer class="version" id="version"></footer>
+  </main>
+
+  <main id="live" class="screen" hidden>
+    <video id="preview" autoplay playsinline muted></video>
+    <div class="topbar">
+      <span id="state" class="pill">Menyambungkan…</span>
+      <span id="secure" class="pill secure" hidden title="Terenkripsi end-to-end (PAKE + DTLS-SRTP)">🔒 E2E</span>
+    </div>
+    <div id="stats" class="stats" aria-live="polite"></div>
+    <p class="tip" id="tip">Resolusi, frame rate &amp; kualitas diatur dari Control Panel di PC.<br>Ketuk dua kali video untuk mengganti tampilan pas/penuh.</p>
+    <div class="controls" id="controls">
+      <button id="flipBtn" class="round" aria-label="Ganti kamera" title="Ganti kamera">⟲</button>
+      <button id="fsBtn" class="round" aria-label="Layar penuh" title="Layar penuh">⛶</button>
+      <button id="stopBtn" class="round danger" aria-label="Putuskan" title="Putuskan">✕</button>
+    </div>
+    <div id="toast" class="toast" role="status" hidden></div>
+  </main>
+</body>
+</html>
