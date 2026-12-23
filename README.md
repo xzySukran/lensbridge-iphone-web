@@ -41,3 +41,8 @@ Resolusi, frame rate, dan kualitas diatur dari Control Panel di PC; halaman ini 
 ## Kompatibilitas
 
 `PROTOCOL_VERSION` di `config.js` harus sama dengan `system/crates/lb-protocol`. Jika kode kriptografi di `system` berubah, salin ulang `tests/vectors.json` (CI di monorepo memeriksanya).
+
+
+## Lisensi
+
+[MIT](./LICENSE) © 2026 Muhammad Sukran.

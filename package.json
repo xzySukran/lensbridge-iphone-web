@@ -2,6 +2,7 @@
   "name": "lensbridge-iphone-web",
   "version": "1.5.1",
   "private": true,
+  "license": "MIT",
   "description": "LensBridge – halaman kamera iPhone/iPad (Safari)",
   "type": "module",
   "scripts": {
